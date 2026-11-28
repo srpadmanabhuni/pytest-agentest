@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pytest-agentest"
-version = "0.1.0"
-description = "pytest plugin for AiEnsured agentest, an Agentic AI Testing platform"
+version = "0.2.0"
+description = "pytest helpers for AiEnsured agentest, an Agentic AI Testing platform. The pytest plugin ships inside agentest-ai 3.8.0 and later; this package depends on it and keeps the 0.1.0 options."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
@@ -20,17 +20,17 @@ classifiers = [
   "Topic :: Software Development :: Testing",
 ]
 dependencies = [
-  "agentest-ai>=3.6.0",
+  "agentest-ai>=3.8",
   "pytest>=7.0",
 ]
 
 [project.urls]
 Homepage = "https://github.com/srpadmanabhuni/pytest-agentest"
-Documentation = "https://pypi.org/project/pytest-agentest/"
+Documentation = "https://github.com/srpadmanabhuni/agentest/blob/main/docs/integrations/pytest.md"
 Source = "https://github.com/srpadmanabhuni/pytest-agentest"
 
 [project.entry-points.pytest11]
-agentest = "pytest_agentest.plugin"
+agentest_cli = "pytest_agentest.plugin"
 
 [tool.setuptools.packages.find]
 where = ["src"]
