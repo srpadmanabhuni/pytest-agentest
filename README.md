@@ -1,8 +1,8 @@
 # pytest-agentest
 
-A pytest plugin for AiEnsured agentest, an Agentic AI Testing platform.
+pytest support for AiEnsured agentest, an Agentic AI Testing platform.
 
-It runs agentest's 165 tests over an agent's recorded OpenTelemetry traces during a pytest session, so you can gate CI on what the agent actually did, not only what it said.
+**The pytest plugin ships inside `agentest-ai` 3.8.0 and later.** Install `agentest-ai` and you have the `agentest` marker, the `agentest_trace` and `agentest_record` fixtures and `assert_checks`. This package depends on `agentest-ai>=3.8`, so installing it brings the plugin with it, and it keeps the command-line options and the `agentest_run` fixture from 0.1.0.
 
 ## Install
 
@@ -10,19 +10,25 @@ It runs agentest's 165 tests over an agent's recorded OpenTelemetry traces durin
 pip install agentest-ai
 ```
 
+Or, to keep the 0.1.0 options as well:
+
 ```
 pip install pytest-agentest
 ```
 
-`pytest-agentest` 0.1.0 is published to PyPI on the first GitHub Release, after trusted publishing is connected. Until that release is live, install the plugin from this repository:
+## Use the plugin that ships in agentest-ai
 
+```python
+import pytest
+
+@pytest.mark.agentest(trace="traces/refund.otlp.jsonl", card="agent-card.json", tools="tools.json", checks=["T1-005", "T1-018"])
+def test_refund_run():
+    pass
 ```
-pip install git+https://github.com/srpadmanabhuni/pytest-agentest.git
-```
 
-Once it is on PyPI, the automated pytest plugin list at https://docs.pytest.org/en/stable/reference/plugin_list.html will pick it up from the `pytest-` package name. There is no separate submit form.
+The full guide, with the fixtures and the recorder, is at https://github.com/srpadmanabhuni/agentest/blob/main/docs/integrations/pytest.md
 
-## Usage
+## What this package adds (from 0.1.0, unchanged)
 
 Call agentest from a test with the `agentest_run` fixture:
 
@@ -38,18 +44,18 @@ Or pass traces on the command line. With `--agentest-strict`, pytest fails if an
 pytest --agentest-otlp traces/run.otlp.jsonl --agentest-ids T1-018 --agentest-strict
 ```
 
-## Options
+- `--agentest-otlp PATH`: OTLP trace file (repeatable)
+- `--agentest-ids IDS`: limit to test IDs or classes, comma-separated (for example `T1-018`)
+- `--agentest-strict`: fail the pytest session if any agentest check fails
 
-- `--agentest-otlp PATH` — OTLP trace file (repeatable)
-- `--agentest-ids IDS` — limit to test IDs or classes, comma-separated (for example `T1-018`)
-- `--agentest-strict` — fail the pytest session if any agentest check fails
+## Changes in 0.2.0
+
+- Depends on `agentest-ai>=3.8`.
+- Registers its plugin under the entry-point name `agentest_cli`. In 0.1.0 it used the name `agentest`, which is also the name of the plugin inside `agentest-ai` 3.8.0, so pytest loaded only one of the two and the `--agentest-otlp`, `--agentest-ids` and `--agentest-strict` options could be missing. Both plugins now load together.
 
 ## Links
 
 - PyPI (agentest): https://pypi.org/project/agentest-ai/
-- PyPI (this plugin, after the first release): https://pypi.org/project/pytest-agentest/
 - Plugin repo: https://github.com/srpadmanabhuni/pytest-agentest
 - agentest repo: https://github.com/srpadmanabhuni/agentest
 - Docs: https://srpadmanabhuni.github.io/agentest/
-
-Try it on your own agent and tell us what it caught or missed.

@@ -9,14 +9,15 @@ from pytest_agentest.plugin import run_agentest
 
 
 def test_version():
-    assert pytest_agentest.__version__ == "0.1.0"
+    assert pytest_agentest.__version__ == "0.2.0"
 
 
 def test_plugin_is_registered(pytestconfig: pytest.Config):
     names = set(pytestconfig.pluginmanager.list_name_plugin())
     # list_name_plugin returns (name, plugin) tuples
     plugin_names = {name for name, _ in pytestconfig.pluginmanager.list_name_plugin()}
-    assert "agentest" in plugin_names
+    assert "agentest" in plugin_names  # the plugin inside agentest-ai
+    assert "agentest_cli" in plugin_names  # this package
 
 
 def test_help_lists_options(pytester: pytest.Pytester):
@@ -70,3 +71,9 @@ def test_session_option_without_otlp_is_noop(pytester: pytest.Pytester):
     pytester.makepyfile("def test_ok():\n    assert True\n")
     result = pytester.runpytest("-q")
     result.assert_outcomes(passed=1)
+
+
+def test_both_plugins_load_together(pytester: pytest.Pytester):
+    """agentest-ai 3.8 registers `agentest`; this package registers `agentest_cli`, so both sets of options exist."""
+    result = pytester.runpytest("--help")
+    result.stdout.fnmatch_lines(["*--agentest-trace*", "*--agentest-otlp*"])
